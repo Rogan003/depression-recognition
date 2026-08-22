@@ -115,6 +115,9 @@ def main(window_size=10, hop_length=5):
     cv_rmses = []
     cv_pearsons = []
 
+    best_cv_mae = float('inf')
+    best_model_state = None
+
     print(f"Starting 5-fold cross-validation...")
     
     for fold, (train_idx, val_idx) in enumerate(kf.split(np.arange(len(combined_dataset)))):
@@ -178,6 +181,11 @@ def main(window_size=10, hop_length=5):
         cv_rmses.append(rmse)
         cv_pearsons.append(pearson_corr)
         
+        if mae < best_cv_mae:
+            best_cv_mae = mae
+            import copy
+            best_model_state = copy.deepcopy(model.state_dict())
+        
         print(f"Fold {fold+1} Results - MAE: {mae:.4f}, RMSE: {rmse:.4f}, Pearson: {pearson_corr:.4f}")
 
     print(f"\nCNN CV Results (Average):")
@@ -185,21 +193,28 @@ def main(window_size=10, hop_length=5):
     print(f"RMSE: {np.mean(cv_rmses):.4f} (+/- {np.std(cv_rmses):.4f})")
     print(f"Pearson correlation: {np.mean(cv_pearsons):.4f} (+/- {np.std(cv_pearsons):.4f})")
 
-    # print("\nFinal Test Evaluation...")
-    # test_loader = DataLoader(test_dataset, batch_size=1, shuffle=False)
-    # model.eval()
-    # test_preds = []
-    # test_targets = []
-    # with torch.no_grad():
-    #     for batch_x, batch_y in test_loader:
-    #         batch_x = batch_x.to(device)
-    #         outputs = model(batch_x)
-    #         test_preds.extend(outputs.cpu().numpy().flatten())
-    #         test_targets.extend(batch_y.numpy().flatten())
-    # test_mae = mean_absolute_error(test_targets, test_preds)
-    # test_rmse = np.sqrt(mean_squared_error(test_targets, test_preds))
-    # test_pearson, _ = pearsonr(test_targets, test_preds)
-    # print(f"Test Results - MAE: {test_mae:.4f}, RMSE: {test_rmse:.4f}, Pearson: {test_pearson:.4f}")
+    print("\nFinal Test Evaluation with Best CV Model...")
+    model.load_state_dict(best_model_state)
+    test_loader = DataLoader(test_dataset, batch_size=1, shuffle=False)
+    model.eval()
+    test_preds = []
+    test_targets = []
+    with torch.no_grad():
+        for batch_x, batch_y in test_loader:
+            batch_x = batch_x.to(device)
+            outputs = model(batch_x)
+            test_preds.extend(outputs.cpu().numpy().flatten())
+            test_targets.extend(batch_y.numpy().flatten())
+            
+    test_mae = mean_absolute_error(test_targets, test_preds)
+    test_rmse = np.sqrt(mean_squared_error(test_targets, test_preds))
+    test_pearson, _ = pearsonr(test_targets, test_preds)
+    print(f"Test Results - MAE: {test_mae:.4f}, RMSE: {test_rmse:.4f}, Pearson: {test_pearson:.4f}")
+
+    from common import plot_predictions, media_path
+    import os
+    os.makedirs(os.path.dirname(media_path("cnn_best_model_predictions.png")), exist_ok=True)
+    plot_predictions(test_targets, test_preds, "CNN Regressor", media_path("cnn_best_model_predictions.png"))
 
 
 if __name__ == "__main__":

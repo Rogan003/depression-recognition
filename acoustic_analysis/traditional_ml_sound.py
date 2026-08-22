@@ -200,15 +200,25 @@ def main():
         print(f"{res['name']:<15} | {res['MAE']:<8.4f} | {res['RMSE']:<8.4f} | {res['Pearson']:<8.4f}")
 
 
-    # X_test, y_test = load_audio_features("../dataset/wwwedaic/labels/test_split.csv")
-    #
-    # print("FINAL SUMMARY OF THE BEST MODEL ON TEST")
-    # print("=" * 50)
-    #
-    # best_model = min(all_results, key=lambda x: x['MAE'] + x['RMSE'] * (3/5) - 10 * x['Pearson'])
-    # y_pred = best_model['estimator'].predict(X_test)
-    # print(f"{best_model['name']} | {best_model['best_params']}")
-    # print(f"{mean_absolute_error(y_test, y_pred):<8.4f} | {np.sqrt(mean_squared_error(y_test, y_pred)):<8.4f} | {pearson_scorer(y_test, y_pred):<8.4f}")
+    X_test, y_test = load_audio_features("../dataset/wwwedaic/labels/test_split.csv")
+
+    print("\nFINAL SUMMARY OF THE BEST MODEL ON TEST")
+    print("=" * 50)
+
+    # In previous scripts, we picked best model by min MAE in CV
+    best_model = min(all_results, key=lambda x: x['MAE'])
+    y_pred = best_model['estimator'].predict(X_test)
+    print(f"{best_model['name']} | {best_model['best_params']}")
+    
+    test_mae = mean_absolute_error(y_test, y_pred)
+    test_rmse = np.sqrt(mean_squared_error(y_test, y_pred))
+    test_pearson = pearson_scorer(y_test, y_pred)
+    
+    print(f"Test Results - MAE: {test_mae:<8.4f} | RMSE: {test_rmse:<8.4f} | Pearson: {test_pearson:<8.4f}")
+    
+    # Save the test set predictions visualization
+    from common import plot_predictions, media_path
+    plot_predictions(y_test, y_pred, f"Traditional ({best_model['name']})", media_path("traditional_best_model_predictions.png"))
 
 if __name__ == "__main__":
     main()
