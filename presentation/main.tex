@@ -11,9 +11,9 @@
 
 \graphicspath{{../thesis/slike/}}
 
-\title[ML procena depresije]{Automatska procena nivoa depresije iz govora i transkripata}
-\subtitle{Prezentacija bachelor rada}
-\author{Bachelor thesis}
+\title[ML procena depresije]{Predviđanje nivoa depresije na osnovu kliničkih intervjua primenom mašinskog učenja}
+\subtitle{Prezentacija diplomskog rada}
+\author{Veselin Roganović}
 \date{}
 
 
@@ -31,12 +31,8 @@
     \item Depresija je poremećaj raspoloženja koji utiče na emocije, energiju, motivaciju i svakodnevno funkcionisanje.
     \item Česti simptomi su dugotrajno loše raspoloženje, umor, izolacija, nizak osećaj sopstvene vrednosti i problemi sa snom.
     \item Preko 300 miliona ljudi živi sa depresijom, pa je rano prepoznavanje veoma važno.
-    \item Važna poruka: depresija nema jedno jednostavno objašnjenje.
+    \item Važna poruka: depresija nema jedno jednostavno objašnjenje. Dugo se smatralo da je depresija povezana sa niskom serotoninskom aktivnošću, međutim, veliki pregled radova o serotoninu nije našao ubedljiv dokaz za to, niti dokaz veze između serotoninskog genotipa, stresa i depresije.
   \end{itemize}
-  \vspace{0.2cm}
-  \begin{block}{Kontekst iz literature}
-    Veliki pregled radova o serotoninu nije našao ubedljiv dokaz da je depresija povezana sa niskom serotoninskom aktivnošću, niti dokaz veze između serotoninskog genotipa, stresa i depresije.
-  \end{block}
 \end{frame}
 
 \begin{frame}{Ideja rada u jednoj rečenici}
@@ -44,9 +40,9 @@
     Ispitati da li računar može da proceni nivo depresije osobe na osnovu toga \textbf{kako govori} i \textbf{šta govori} tokom kliničkog intervjua.
   \end{block}
   \begin{itemize}
+    \item Čak i ako računar pravi dobre procene, ideja nije da zameni doktora, već da dodatno pomogne doktoru pri proceni.
     \item Ulaz: audio snimak intervjua i/ili tekstualni transkript.
     \item Izlaz: broj od 0 do 24 na PHQ-8 skali.
-    \item Model nije zamena za doktora, već dodatna pomoć pri proceni.
   \end{itemize}
 \end{frame}
 
@@ -57,7 +53,7 @@
       \item Korišćen je E-DAIC skup podataka.
       \item Sadrži 275 kliničkih intervjua sa audio zapisima, transkriptima i PHQ-8 ocenama.
       \item Ocene su od 0 do 24; rezultat preko 9 obično ukazuje na depresiju.
-      \item Podaci su mali, nebalansirani i šumoviti.
+      \item Podataka je malo, ali zauzimaju puno memorije. Dodatno su nebalansirani i šumoviti.
     \end{itemize}
     \column{0.52\textwidth}
     \centering
@@ -74,26 +70,22 @@
     \column{0.5\textwidth}
     \textbf{Akustička grana}
     \begin{itemize}
-      \item sluša ton, ritam, pauze i emocionalne signale u glasu;
-      \item koristi modele kao što su WavLM i Audeering.
+      \item sluša ton, ritam, pauze i emocionalne signale u glasu.
     \end{itemize}
     \column{0.5\textwidth}
     \textbf{Tekstualna grana}
     \begin{itemize}
-      \item čita transkript i traži značenje izgovorenog;
-      \item koristi BERT, MPNet, RoBERTa i attention pooling.
+      \item čita transkript i traži značenje izgovorenog.
     \end{itemize}
   \end{columns}
 \end{frame}
 
 \begin{frame}{Šta je razvijeno?}
   \begin{itemize}
-    \item Ukupno je razvijeno i upoređeno \textbf{17 modela}.
-    \item \textbf{9 akustičkih}: od MFCC baseline pristupa, preko CNN-a, do audio transformera.
-    \item \textbf{8 tekstualnih}: od TF-IDF baseline pristupa, preko transformer embedding-a, do duboke attention mreže.
+    \item Ukupno je razvijeno i upoređeno \textbf{17 modela}: 9 akustičkih i 8 tekstualnih.
     \item Svi modeli su testirani istim metrikama: MAE, RMSE i Pearson korelacija.
   \end{itemize}
-  \begin{block}{Kako čitati metrike?}
+  \begin{block}{Kako interpretirati metrike?}
     MAE i RMSE treba da budu što manji. Pearson treba da bude što bliži 1.
   \end{block}
 \end{frame}
@@ -104,11 +96,9 @@
     \begin{enumerate}
       \item Transkript se podeli na manje delove.
       \item MPNet svaki deo pretvori u vektor značenja.
-      \item Attention sloj nauči koji delovi razgovora su najvažniji.
+      \item Zatim postoji sloj koji nauči koji delovi razgovora su koliko važni.
       \item Regresiona glava od toga predvidi PHQ-8 ocenu.
     \end{enumerate}
-    \vspace{0.2cm}
-    \textbf{Intuicija:} model ne čita svaki deo intervjua kao jednako važan.
     \column{0.48\textwidth}
     \centering
     \includegraphics[width=\textwidth]{full_deep_learning_best_model_test_predictions.png}
@@ -121,11 +111,9 @@
     \begin{enumerate}
       \item Audio se podeli na kratke prozore.
       \item Audeering model iz svakog prozora izvlači emocionalne i govorne karakteristike.
-      \item Drugi transformer posmatra redosled tih prozora kroz ceo intervju.
-      \item Attention pooling sažima najbitnije delove i daje predikciju.
+      \item Dodatni transformer uči odnose između prozora i kako se signal menja tokom intervjua.
+      \item Finalni duboki sloj dodeljuje veću težinu važnijim prozorima, a regresiona glava iz sažetka predviđa PHQ-8 ocenu.
     \end{enumerate}
-    \vspace{0.2cm}
-    \textbf{Intuicija:} prvi model sluša kratke delove, drugi prati širu priču kroz vreme.
     \column{0.48\textwidth}
     \centering
     \includegraphics[width=\textwidth]{transformer_pool_predictions.png}
@@ -151,7 +139,7 @@
   \vspace{0.35cm}
   \begin{itemize}
     \item Tekstualni modeli su u proseku bili bolji od akustičkih.
-    \item Najbolji rezultat je ostvarila tekstualna mreža sa attention mehanizmom.
+    \item Najbolji rezultat je ostvarila tekstualna mreža sa mehanizmom pažnje.
   \end{itemize}
 \end{frame}
 
@@ -164,7 +152,10 @@
     \midrule
     AVEC 2019 baseline, multimodalno & -- & 6.37 & -- \\
     Ray et al., multimodalno & 4.02 & 4.73 & 0.67 \\
+    Yin et al., multimodalno & -- & 5.50 & -- \\
     Sadeghi et al., tekst & 4.26 & 5.36 & -- \\
+    Alhanai et al., tekst & 5.18 & 6.38 & -- \\
+    Alhanai et al., audio & 5.13 & 6.50 & -- \\
     \textbf{Ovaj rad: mreža sa pažnjom, tekst} & \textbf{3.80} & \textbf{5.34} & \textbf{0.59} \\
     \textbf{Ovaj rad: transformer x2, audio} & \textbf{4.62} & \textbf{6.04} & \textbf{0.46} \\
     \bottomrule
@@ -176,38 +167,26 @@
   \end{itemize}
 \end{frame}
 
-\begin{frame}{Zašto tekst pobeđuje audio?}
-  \begin{itemize}
-    \item Depresivni signali često direktno postoje u sadržaju: reči o umoru, terapiji, snu, raspoloženju i gubitku interesovanja.
-    \item Audio snimci imaju šum, različitu jačinu glasa i prirodne varijacije govora.
-    \item Skup podataka je mali, pa je teško naučiti stabilne akustičke obrasce.
-    \item Transkripti nisu savršeni, ali moderni jezički modeli već imaju mnogo prethodnog znanja o jeziku.
-  \end{itemize}
-\end{frame}
-
 \begin{frame}{Koliko je ovo pouzdano?}
   \begin{itemize}
     \item Rezultati su ohrabrujući, ali nisu dovoljni za samostalnu medicinsku primenu.
-    \item Greška od 3--5 PHQ-8 poena može promeniti kategoriju težine depresije.
-    \item Pearson korelacija oko 0.55--0.59 znači da model prati trend, ali ne savršeno.
-    \item PHQ-8 ocene su dodeljivali doktori i one mogu imati subjektivnu komponentu.
-    \item Ako se različiti stručnjaci ne bi uvek složili oko ocene, model uči iz donekle nejasnih signala.
+    \item Greška od 3 - 5 PHQ-8 poena može promeniti kategoriju težine depresije.
+    \item PHQ-8 ocene su dodeljivali doktori i one mogu imati subjektivnu komponentu. Dodatno, ako se različiti stručnjaci ne bi uvek složili oko ocene, model uči iz donekle nejasnih signala.
+    \item Pearson korelacija oko 0.55 - 0.59 znači da model prati trend, ali ne savršeno.
   \end{itemize}
 \end{frame}
 
 \begin{frame}{Zaključak i dalji rad}
-  \begin{block}{Glavni zaključak}
-    Automatska procena depresije iz govora i teksta je tehnički moguća, ali trenutno treba da bude pomoćni alat, ne zamena za lekara.
-  \end{block}
   \begin{itemize}
+    \item Automatska procena depresije iz govora i teksta je donekle moguća, ali trenutno treba da bude pomoćni alat, ne zamena za lekara.
     \item Najbolji model: tekstualna MPNet mreža sa attention pooling-om.
     \item Najbolji audio model: transformer nad Audeering reprezentacijama.
-    \item Dalje unapređenje: veći i kvalitetniji skup podataka, multimodalna fuzija, video signali i bolja analiza grešaka.
+    \item Dalje unapređenje: veći i kvalitetniji skup podataka, multimodalni modeli, video signali i bolja analiza grešaka.
     \item Važno je zadržati klinički oprez: depresija je kompleksna i ne svodi se na jedan biološki ili računarski signal.
   \end{itemize}
 \end{frame}
 
-\begin{frame}{Hvala na pažnji}
+\begin{frame}{Hvala na pažnji!}
   \centering
   \Large Pitanja?
 \end{frame}
