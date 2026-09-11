@@ -1,0 +1,145 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+% The preceding line is only needed to identify funding in the first footnote. If that is unneeded, please comment it out.
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{float}
+\usepackage[serbian]{babel}
+\usepackage[hidelinks]{hyperref}
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+\begin{document}
+
+\title{Predviđanje PHQ-8 nivoa depresije kod ljudi na osnovu akustičkih karakteristika audio zapisa kliničkih intervjua pomoću mašinskog učenja}
+
+\author{\IEEEauthorblockN{Veselin Roganović}
+\IEEEauthorblockA{\textit{Softversko Inženjerstvo i Informacione Tehnologije, Univerzitet u Novom Sadu, Fakultet tehničkih nauka} \\
+roganovic.sv36.2022@uns.ac.rs}
+}
+
+\maketitle
+
+\section{Problem}
+
+Depresija je poremećaj raspoloženja (eng. \textit{mood disorder}) koji čini da se osoba oseća potonulo pod teretom svog postojanja. Glavni simptom depresije je raspadnuto raspoloženje (eng. \textit{decayed mood}), a česti su i napadi panike, težnja ka izolaciji, nisko samopouzdanje i drugi. Ovi simptomi mogu postati hronični i time otežati osobi normalno funkcionisanje u svakodnevnim aktivnostima \cite{b1}. Procenjuje se da preko 300 miliona ljudi živi sa depresijom, zbog čega je Svetska zdravstvena organizacija rangira kao najveći uzrok invaliditeta u svetu \cite{b2}. Dijagnostifikovanje depresije započinje sastavljanjem kliničkog intervjua. Doktor zatim sprovodi intervju sa pacijentom. Nakon toga doktor analizira dobijene odgovore. Na osnovu analize tih odgovora doktor daje dijagnozu i određuje terapiju. Međutim, ovaj proces ima poteškoće zbog stigme pridružene ovoj bolesti, neadekvatne obučenosti doktora i prepreka u komunikaciji između doktora i pacijenta. Ove poteškoće nastaju jer lekari nemaju dovoljno specijalizovane obuke, dok pacijenti zbog srama ili straha ne iznose  jasno emocionalne simptome \cite{b3}.
+
+Istraživanja su pokazala da postoji visok nivo korelacije između akustičkih karakteristika govora i nivoa depresije osobe. Zbog toga je automatizacija procene nivoa depresije uz pomoć mašinskog učenja (ML, eng. \textit{Machine Learning}) postala popularna \cite{b4}. Ovakav algoritam ML se obučava na audio zapisima ocenjenih kliničkih intervjua između doktora i pacijenata. Te ocene dodeljuju doktori po određenoj kliničkoj skali.
+
+Ovaj rad istražuje primenu ML za dijagnozu depresije na osnovu akustičkih obeležja audio zapisa na \textit{Patient Health Questionnaire} skali sa osam pitanja (PHQ-8). Ova skala je utvrđena kao validna mera težine depresivnih poremećaja u velikim kliničkim studijama. Rezultati na ovoj skali su celi brojevi od nula do 24. Svaki rezultat preko devet smatra se oblikom depresije \cite{b5}. Ovakav algoritam je najkorisniji doktorima. Oni treba da sprovedu i snime klinički intervju sa pacijentom. Zatim se taj audio zapis daje kao ulaz algoritmu. Na kraju algoritam daje sugestiju za nivo depresije na PHQ-8 skali. Ovako doktori imaju dodatnu informaciju za konsultaciju. Na taj način se ublažava oslanjanje isključivo na procenu lekara, jer algoritam pruža dodatnu ocenu. Rešenje je korisno i pacijentima, jer povećava šansu da dobiju adekvatnu dijagnozu i terapiju.
+
+\section{Teorijske osnove}
+
+Prevođenje kliničke dijagnostifikacije depresije u problem ML podrazumeva mapiranje kliničke ocene depresije na audio zapise glasova u kliničkim intervjuima \cite{b10}. Iz domena problema proističu tri osnovna zahteva: model treba da predviđa numeričku ocenu depresije, da bude dovoljno otporan na pozadinsku buku u kliničkim snimcima \cite{b12} i da obrada podataka ograniči izlaganje osetljivih medicinskih informacija \cite{b13}. Kriterijum uspeha predstavlja razlika između predviđene ocene i procene stručnjaka.
+
+Tradicionalni pristupi u radovima u analizi govora koriste modele skrivenih Markovljevih lanaca (HMM, eng. \textit{Hidden Markov Models}), jer HMM opisuju vremenske zavisnosti u podacima \cite{b11}. Glavni nedostatak HMM jeste potreba za ručnim izdvajanjem karakteristika zvuka, što ograničava efikasnost obrade \cite{b14}. Stabla odlučivanja (eng. \textit{Decision Trees}) lakše se tumače od složenih neuronskih mreža, ali slabije modeluju nelinearne obrasce u govoru. Zbog navedenih ograničenja ovaj rad poredi jednostavniji regresioni pristup i duboku arhitekturu koja može da uči složenije akustičke obrasce \cite{b4}.
+
+Rešenje koristi regresiju potpornih vektora (SVR, eng. \textit{Support Vector Regression}) i hibridnu neuronsku mrežu. SVR traži funkciju koja opisuje vezu između akustičkih ulaza i PHQ-8 ocene uz kontrolisanje veličine greške \cite{b15}. Ovaj algoritam je pogodan kao osnovni (eng. \textit{baseline}) model, jer može da postigne stabilne rezultate na manjim skupovima podataka \cite{b9}. Hibridna arhitektura kombinuje konvolutivne neuronske mreže (CNN, eng. \textit{Convolutional Neural Networks}) i mreže sa dugotrajnom kratkoročnom memorijom (LSTM, eng. \textit{Long Short-Term Memory}). CNN slojevi izdvajaju lokalne obrasce iz dvodimenzionalnih akustičkih matrica, dok LSTM slojevi modeluju redosled tih obrazaca kroz vreme \cite{b16}. Poređenje SVR i hibridne mreže pokazuje da li složeniji model opravdava veću računarsku složenost. Priprema ulaza za oba algoritma zasniva se na izdvajanju Mel-frekvencijskih kepstralnih koeficijenata (MFCC, eng. \textit{Mel Frequency Cepstral Coefficients}) iz audio zapisa. MFCC predstavljaju zvuk u obliku koji naglašava frekvencijske osobine važne za analizu govora \cite{b17}.
+
+Uspešnost modela procenjuje se pomoću srednje apsolutne greške (MAE, eng. \textit{Mean Absolute Error}), korenovane srednje kvadratne greške (RMSE, eng. \textit{Root Mean Square Error}) i Pirsonovog koeficijenta korelacije ($\rho$, eng. \textit{Pearson correlation coefficient}). MAE pokazuje prosečno apsolutno odstupanje predviđene PHQ-8 ocene od stvarne ocene. RMSE dodatno naglašava veće greške \cite{b18}. Koeficijent $\rho$ meri linearnu povezanost između predviđenih i stvarnih ocena \cite{b19}. Ove metrike zajedno opisuju da li je model naučio da smisleno predviđa vrednosti i koliko greši.
+
+Predloženi sistem direktno ispunjava sve definisane domenske zahteve. Korišćeni algoritmi ostvaruju zahtev za predviđanje numeričke ocene depresije mapiranjem akustičkih obeležja u vrednosti na PHQ-8 skali. Normalizacija signala i CNN slojevi obezbeđuju otpornost na pozadinsku buku tako što ublažavaju varijacije u glasnoći i filtriraju irelevantne akustičke smetnje. Na kraju, upotreba MFCC reprezentacija umesto izvornih audio zapisa osigurava zaštitu osetljivih medicinskih informacija i privatnosti pacijenata, jer otežava rekonstrukciju ličnog identiteta i izgovorenog sadržaja \cite{b20}.
+
+\section{Rešenje}
+
+Cilj rešenja je razvoj algoritma ML koji daje sugestiju dijagnoze depresije na PHQ-8 skali. Ovaj algoritam je namenjen doktorima za upotrebu nakon obavljenog intervjua sa pacijentom. Na taj način doktor dobija sugestiju dijagnoze kao dodatnu informaciju za konsultaciju. Slika \ref{fig:tok_razvitka_resenja} prikazuje tok razvijanja rešenja ovog rada.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\textwidth]{tok.png}
+    \caption{Tok razvijanja rešenja ovog rada}
+    \label{fig:tok_razvitka_resenja}
+\end{figure}
+
+\subsection{Skup podataka}
+
+Skup podataka (eng. \textit{dataset}) je javno dostupan i preuzet sa sajta \textit{Kaggle} \cite{b6}. Sastoji se od 189 audio zapisa kliničkih intervjua i njihovih PHQ-8 ocena. Dodatno, za svaki intervju postoji po jedna datoteka sa numerisanim vremenskim intervalima kada priča doktor, a kada pacijent.
+
+Glavni izazov u vezi sa ovim skupom podataka je to što sadrži mali broj instanci. Dodatno, pojedinim instancama nedostaje PHQ-8 anotacija i zbog toga su te instance odbačene. Kao posledica toga, ukupan broj dostupnih podataka je nizak. Ovo otežava pouzdano treniranje modela, jer moć ML leži u prepoznavanju šablona u podacima \cite{b7}. Zbog toga najveći izazov tokom izrade ovog rada bio pronalaženje pristupa koji omogućava efikasnu obradu i iskorišćavanje ovakvog skupa podataka.
+
+Skup podataka podeljen je na trening (eng. \textit{train}), validacioni (eng. \textit{validation}) i test. Trening skup obuhvata 80\% podataka, a validacioni i test po 10\%. Svaki podatak iz skupa podataka prosleđuje se dalje fazi pretprocesiranja.
+
+\subsection{Pretprocesiranje}
+
+Pretprocesiranje je proces transformacije audio zapisa u reprezentaciju pogodnu za učenje modela ML. Ovo se radi sa ciljem unapređenja efikasnosti modela ML primenom različitih tehnika obrade \cite{b8}. Proces započinje učitavanjem audio zapisa sa zadate putanje. Zatim se menja učestalost signala (eng. \textit{resample}) i konvertuje se signal na jedan kanal. U sledećem koraku signal se normalizuje.
+
+Tokom razvoja je razmotrena i dodatna obrada u vidu uklanjanja segmenata audio zapisa tokom kojih ne govori pacijent. Međutim, eksperimenti su pokazali da ovakav pristup dovodi do lošijih rezultata, te je odlučeno da se ne uključuje u finalno pretprocesiranje.
+
+Ovako obrađeni audio zapisi nisu direktno pogodni za modele ML zbog varijabilne dužine. Korišćeni algoritmi u ovom radu zahtevaju ulaze fiksnih dimenzija, pa je potrebno usklađivanje reprezentacije. Zbog toga se audio transformiše u reprezentaciju zasnovanu na MFCC matrici i zatim se ta matrica deli na vremenske prozore fiksne dužine. Dobijeni prozori se zatim normalizuju z-normalizacijom. Ovako obrađeni i normalizovani prozori koriste se kao ulaz u model za treniranje, evaluaciju i predikciju.
+
+\subsection{Treniranje modela}
+
+Proces treniranja modela koristi MFCC prozore dobijene pretprocesiranjem radi optimizacije parametara modela. Glavni cilj je minimizacija funkcije gubitka (eng. \textit{loss function}) kako bi se postigla što veća preciznost u predviđanju nivoa depresije. Rad poredi dva pristupa: SVR i hibridnu duboku neuronsku mrežu.
+
+Hibridna arhitektura kombinuje CNN i LSTM. CNN slojevi služe za izdvajanje prostornih obeležja iz MFCC matrica, dok LSTM slojevi modeluju vremenske zavisnosti u govoru. Model se optimizuje primenom \textit{Adam} optimizatora uz normalizaciju po paketima (eng. \textit{batch normalization}) i \textit{dropout} slojeve radi sprečavanja prekomernog učenja (eng. \textit{overfitting}). Funkcija gubitka $L$ je linearna kombinacija MAE i Pirsonovog koeficijenta korelacije:
+
+\begin{equation}
+    L = \alpha \cdot MAE + (1 - \alpha) \cdot (1 - \rho).
+\end{equation}
+
+Parametar $\alpha$ je postavljen na 0.7, čime se naglašava značaj apsolutnog odstupanja u odnosu na korelaciju. Obuka modela je trajala 20 epoha uz primenu tehnike dinamičkog smanjenja stope učenja (eng. \textit{learning rate}). Ukoliko se greška na validacionom skupu ne smanji tokom dve uzastopne epohe, stopa učenja se redukuje kako bi se omogućilo finije podešavanje parametara. Konačno rešenje je verzija modela koja je ostvarila najbolji rezultat na validacionim podacima.
+
+\subsection{Evaluacija modela}
+
+Evaluacija modela je izvršena nad test skupom pomoću tri metrike: MAE, RMSE i Pirsonovog koeficijenta korelacije. Sve tri metrike zajedno formiraju jasnu sliku o tačnosti modela.
+
+\section{Rezultati}
+
+Cilj evaluacije rešenja je utvrđivanje da li algoritmi rešenja pouzdano predviđaju PHQ-8 ocene pacijenata na osnovu akustičkih karakteristika govora. Poželjan ishod je nizak MAE i pozitivan koeficijent $\rho$, što bi potvrdilo upotrebljivost modela kao pomoćnog alata u psihijatrijskim pregledima. Nepoželjan ishod bio bi visok MAE i koeficijent $\rho$ blizak nuli, što bi ukazalo na nesposobnost modela da generalizuje akustičke obrasce.
+
+Evaluacija je sprovedena na skupu podataka sa 140 anotiranih uzoraka \cite{b6}. Podaci su podeljeni u odnosu 80/10/10 na trening, validacioni i test skup. Praćene metrike bile su MAE, RMSE i $\rho$. Pored kvantitativnih metrika, procenjena je i interpretabilnost modela, zato što je transparentnost algoritma ML bitna za uvođenje u medicinsku praksu \cite{b20}.
+
+Tabela \ref{tab:rezultati} prikazuje postignute vrednosti metrika na
+validacionom i test skupu za oba modela i vrednosti iz istraživanja \cite{b11} koje koristi isti skup podataka.
+
+\begin{table}[H]
+\caption{Poređenje performansi modela}
+\label{tab:rezultati}
+\centering
+\begin{tabular}{|l|c|c|c|}
+\hline
+\textbf{Model} & \textbf{MAE} & \textbf{RMSE} & \textbf{$\rho$} \\
+\hline
+SVR — validacioni skup       & 4.29 & 4.98 & 0.52 \\
+CNN-LSTM — validacioni skup  & 3.99 & 5.02 & 0.45 \\
+SVR — test skup              & 4.37 & 6.17 & 0.27 \\
+CNN-LSTM — test skup         & 5.51 & 7.20 & 0.05 \\
+\hline
+Alhanai et al. \cite{b11} — test skup & 5.13 & 6.50 & / \\
+\hline
+\end{tabular}
+\end{table}
+
+CNN-LSTM mreža ostvarila je značajno lošije rezultate na test skupu u odnosu na validacioni, što ukazuje na potencijalno preprilagođavanje (eng. \textit{overfitting}) modela. SVR je na test skupu zabeležio značajno bolje rezultate u odnosu na hibridnu CNN-LSTM mrežu. U poređenju sa Alhanai et al. \cite{b11}, SVR je ostvario bolji MAE sa 4.37 prema 5.51. Ovo ukazuje da SVR postiže konkurentne rezultate na ovom skupu podataka.
+
+Analiza grešaka otkrila je da su najveća odstupanja nastala kod pacijenata sa graničnim PHQ-8 rezultatima u blizini vrednosti devet. Ovde su akustički profili blago depresivnih i zdravih pacijenata teže razlučivi. Visoke RMSE vrednosti delimično su uzrokovane snimcima sa ambijentalnom bukom, što ukazuje na nedovoljnu robusnost normalizacije signala.
+
+Evaluacija je potvrdila da je moguće razviti algoritam ML koji će zadovoljavajuće predviđati PHQ-8 nivo depresije na osnovu akustičkih obeležja govora. SVR se pokazao kao uspešan model, što ukazuje na potencijal za primenu kao pomoćnog alata u psihijatrijskim pregledima. Ograničenja rešenja ogledaju se u osetljivosti na ambijentalnu buku i otežanom razlikovanju graničnih PHQ-8 slučajeva. Budući rad obuhvataće proširenje skupa podataka otvorenim medicinskim bazama, integraciju naprednih filtera za redukciju buke i kombinovanje akustičkih obeležja sa jezičkim modelima za analizu sadržaja kliničkog intervjua.
+
+\begin{thebibliography}{00}
+\bibitem{b1} Bernard, J. E. R. (2018). Depression: A review of its definition. MOJ Addict Med Ther, 5(1), 6-7.
+\bibitem{b2} Stringaris, A. (2017). What is depression?. Journal of Child Psychology and Psychiatry, 58(12), 1287-1289.
+\bibitem{b3} Goldman, L. S., Nielsen, N. H., Champion, H. C., \& Council on Scientific Affairs, American Medical Association. (1999). Awareness, diagnosis, and treatment of depression. Journal of general internal medicine, 14(9), 569-580.
+\bibitem{b4} Pan, A., Abisado, M. B., Wang, R., \& Wang, N. (2025, March). Audio depression recognition based on deep learning. In Workshop on Electronics Communication Engineering (WECE 2024) (Vol. 13553, pp. 31-40). SPIE.
+\bibitem{b5} Kroenke, K., Strine, T. W., Spitzer, R. L., Williams, J. B., Berry, J. T., \& Mokdad, A. H. (2009). The PHQ-8 as a measure of current depression in the general population. Journal of affective disorders, 114(1-3), 163-173.
+\bibitem{b6} https://www.kaggle.com/datasets/saifzaman123445/daicwoz
+\bibitem{b7} Kokol, P., Kokol, M., \& Zagoranski, S. (2022). Machine learning on small size samples: A synthetic knowledge synthesis. Science Progress, 105(1), 00368504211029777.
+\bibitem{b8} Labied, M., Belangour, A., Banane, M., \& Erraissi, A. (2022, March). An overview of automatic speech recognition preprocessing techniques. In 2022 international conference on decision aid sciences and applications (DASA) (pp. 804-809). IEEE.
+\bibitem{b9} Tange, Rikke \& Rasmussen, Morten \& Taira, Eizo \& Bro, Rasmus. (2017). Benchmarking support vector regression against partial least squares regression and artificial neural network: Effect of sample size on model performance. Journal of Near Infrared Spectroscopy. 25. 096703351773494. 10.1177/0967033517734945.
+\bibitem{b10} Cummins, N., Scherer, S., Krajewski, J., Schnieder, S., Epps, J., \& Quatieri, T. F. (2015). A review of depression and suicide risk assessment using speech analysis. Speech Communication, 71, 10-49.
+\bibitem{b11} Alhanai, T., Ghassemi, M., \& Glass, J. (2018). Detecting depression with audio/text sequence modeling of interviews. Interspeech 2018, 1716-1720.
+\bibitem{b12} Mitra, V., Tsiartas, A., \& Shriberg, E. (2016). Noise and reverberation effects on depression detection from speech. In 2016 IEEE International Conference on Acoustics, Speech and Signal Processing (ICASSP) (pp. 5795-5799). IEEE.
+\bibitem{b13} Price, W. N., \& Cohen, I. G. (2019). Privacy in the age of medical big data. Nature medicine, 25(1), 37-43.
+\bibitem{b14} Hinton, G., Deng, L., Yu, D., Dahl, G. E., ... \& Kingsbury, B. (2012). Deep neural networks for acoustic modeling in speech recognition: The shared views of four research groups. IEEE Signal processing magazine, 29(6), 82-97.
+\bibitem{b15} Smola, A. J., \& Schölkopf, B. (2004). A tutorial on support vector regression. Statistics and computing, 14(3), 199-222.
+\bibitem{b16} Zhao, J., Mao, X., \& Chen, L. (2019). Speech emotion recognition using deep 1D \& 2D CNN LSTM networks. Biomedical signal processing and control, 47, 312-323.
+\bibitem{b17} Muda, L., Begam, M., \& Elamvazuthi, I. (2010). Voice recognition algorithms using mel frequency cepstral coefficient (MFCC) and dynamic time warping (DTW) techniques. Journal of Computing, 2(3), 138-143.
+\bibitem{b18} Chai, T., \& Draxler, R. R. (2014). Root mean square error (RMSE) or mean absolute error (MAE)?-Arguments against avoiding RMSE in the literature. Geoscientific model development, 7(3), 1247-1250.
+\bibitem{b19} Benesty, J., Chen, J., Huang, Y., \& Cohen, I. (2009). Pearson correlation coefficient. In Noise reduction in speech processing (pp. 1-4). Springer, Berlin, Heidelberg.
+\bibitem{b20} Bzdok, D., \& Meyer-Lindenberg, A. (2018). Machine learning for precision psychiatry: opportunities and challenges. Biological Psychiatry: Cognitive Neuroscience and Neuroimaging, 3(3), 223-230.
+\end{thebibliography}
+
+\end{document}

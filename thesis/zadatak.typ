@@ -42,7 +42,7 @@
   place(left + top,
       dy: 29.5%,
       dx: 18%,
-      rect(align(left + horizon, mentor), fill: clr, width: 81%, height: 2.47%)
+      rect(align(left + horizon, "Др " + mentor + ", " + mentor_zvanje), fill: clr, width: 81%, height: 2.47%)
   )
   place(center + top,
       dy: 46.8%,

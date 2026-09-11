@@ -21,23 +21,25 @@
 
 #let godina = [#datetime.today().year()]
 
-#let kljucne_reci = "Шаблон, завршни рад, упутство"
-#let apstrakt = [
-     Овај документ представља упутство за писање завршних радова на Факултету
-     техничких наука Универзитета у Новом Саду. У исто време је и шаблон за Typst.
-]
+#let kljucne_reci = "машинско учење, депресија, клинички интервјуи, PHQ-8, E-DAIC, акустичка анализа, текстуална анализа"
+#let apstrakt = "Овај рад испитује могућност аутоматске процене тежине депресије из клиничких интервјуа применом машинског учења, користећи аудио записе, транскрипте и PHQ-8 оцене из E-DAIC скупа података. Развијени и упоређени модели показују да текстуални приступи, посебно MPNet модел са механизмом пажње, постижу најбоље резултате, док су акустички модели слабији али информативни. Иако резултати указују на потенцијал оваквог система као помоћног алата, они нису довољно поуздани за самосталну клиничку употребу због ограничења података, шума и субјективности PHQ-8 оцена."
 
 // На енглеском
-#let kljucne_reci_eng = "Template, thesis, tutorial"
+#let kljucne_reci_eng = "machine learning, depression, clinical interviews, PHQ-8, E-DAIC, acoustic analysis, text analysis"
 #let apstrakt_eng = [
-     This document provides guidelines for writing final theses at the Faculty
-     of Technical Sciences, University of Novi Sad. At the same time, it serves
-     as a Typst template.
+     This thesis investigates the possibility of automatically estimating depression severity from clinical interviews using machine learning, based on audio recordings, transcripts, and PHQ-8 scores from the E-DAIC dataset. The developed and compared models show that text-based approaches, especially the MPNet model with an attention mechanism, achieve the best results, while acoustic models are weaker but still informative. Although the results indicate the potential of such a system as an auxiliary tool, they are not reliable enough for standalone clinical use due to dataset limitations, signal noise, and the subjectivity of PHQ-8 scores.
 ]
 
-// TODO: Текст задатка добијате од ментора. Заменити доле #lorem(100) са текстом задатка.
 #let zadatak = [
-     #lorem(100)
+     У раду је потребно истражити могућност аутоматске процене нивоа депресије
+     на основу клиничких интервјуа применом метода машинског учења. Потребно је
+     анализирати доступан скуп података са аудио записима, транскриптима и
+     PHQ-8 оценама, а затим дефинисати алгоритме на основу тих података који ће донети прецизне предикције.
+     У оквиру рада треба имплементирати и упоредити више приступа, од традиционалних
+     алгоритама машинског учења до модела заснованих на дубоком учењу и трансформерима.
+     Квалитет развијених модела потребно је оценити на издвојеном тест скупу
+     помоћу метрика и упоредити добијене резултате са сродним радовима. Додатно размотрити
+     могућности примене, ограничења и правце даљег развоја оваквог система у клиничком контексту.
 ]
 
 // TODO: Датум одбране и чланове комисије добијате од ментора
@@ -69,6 +71,12 @@
     "Дипломски - мастер рад"
 } else {
     "Дипломски - бечелор рад"
+}
+
+#let vrsta_rada_eng = if stepen == "Мастер академске студије" {
+    "Master thesis"
+} else {
+    "Bachelor thesis"
 }
 
 #let oblast = "Електротехничко и рачунарско инжењерство"

@@ -85,12 +85,6 @@
         #outline(title: none, target: figure.where(kind: image))
     ]
 
-    if query(figure.where(kind: image)).len() > 0  [
-        = Списак листинга
-        <spisak-listinga>
-        #outline(title: none, target: figure.where(kind: raw))
-    ]
-
     if query(figure.where(kind: table)).len() > 0  [
         = Списак табела
         <spisak-tabela>
@@ -112,8 +106,8 @@
 }
 
 // TODO: Додаци - искоментарисати ако се не користе
-#include "poglavlja/dodatak 1 - skracenice.typ"
-#include "poglavlja/dodatak 2 - pojmovi.typ"
+// #include "poglavlja/dodatak 1 - skracenice.typ"
+// #include "poglavlja/dodatak 2 - pojmovi.typ"
 
 #include "biografija.typ"
 

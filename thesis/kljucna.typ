@@ -171,6 +171,11 @@
           fill: clr, width: 59%, height: 12pt)
   )
   place(left + top,
+      dy: 20.1%,
+      dx: left_edge_eng,
+      rect(align(left + horizon, vrsta_rada_eng), fill: clr, width: 59%, height: 12pt)
+  )
+  place(left + top,
       dy: 22.5%,
       dx: left_edge_eng,
       rect(align(left + horizon, autor_eng), fill: clr, width: 59%, height: 12pt)
