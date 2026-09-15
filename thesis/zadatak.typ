@@ -55,11 +55,11 @@
   place(left + top,
       dy: 86%,
       dx: 3%,
-      rect(align(left + horizon, "Др " + rukovodilac_programa + ", " + rukovodilac_zvanje), fill: clr, width: 81%, height: 3%)
+      rect(align(left + horizon, "Др " + rukovodilac_programa + ", " + rukovodilac_zvanje), fill: clr, width: 40%, height: 3%)
   )
   place(left + top,
       dy: 86%,
       dx: 53%,
-      rect(align(left + horizon, "Др " + mentor + ", " + mentor_zvanje), fill: clr, width: 81%, height: 3%)
+      rect(align(left + horizon, "Др " + mentor + ", " + mentor_zvanje), fill: clr, width: 40%, height: 3%)
   )
 })
