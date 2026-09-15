@@ -46,15 +46,15 @@
 ]
 
 // TODO: Датум одбране и чланове комисије добијате од ментора
-#let datum_odbrane = "01.01.2025"
-#let komisija_predsednik = "Петар Петровић"
-#let komisija_predsednik_zvanje = "ванредни професор"
-#let komisija_clan = "Марко Марковић"
-#let komisija_clan_zvanje = "доцент"
+#let datum_odbrane = "17.09.2026"
+#let komisija_predsednik = "Горан Савић"
+#let komisija_predsednik_zvanje = "редовни професор"
+#let komisija_clan = "Милан Челиковић"
+#let komisija_clan_zvanje = "ванредни професор"
 
 // На енглеском уписати чланове на латиници
-#let komisija_predsednik_eng = "Petar Petrović"
-#let komisija_clan_eng = "Marko Marković"
+#let komisija_predsednik_eng = "Goran Savić"
+#let komisija_clan_eng = "Milan Čeliković"
 #let mentor_eng = "Milan Segedinac"
 
 
